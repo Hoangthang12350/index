@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài tập 19 - TODO MATRIX</title>
+
+<style>
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --border: #ddd;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: 100vh;
+}
+
+/* INFO */
+.info {
+  background: #222;
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.info img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+
+/* TASK BOARD */
+.board {
+  padding: 20px;
+}
+
+.form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.form input, .form select, .form button {
+  padding: 10px;
+  font-size: 14px;
+}
+
+.form button {
+  cursor: pointer;
+}
+
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 10px;
+  min-height: 200px;
+}
+
+.box h3 {
+  margin-top: 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+.task {
+  background: #eee;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* ========= SỬA MSSV Ở ĐÂY ========= */
+const MSSV = "231A010485"; // <-- đổi thành MSSV của bạn
+const STORAGE_KEY = "tasks_" + MSSV;
+const lastDigit = parseInt(MSSV[MSSV.length - 1]);
+const isEven = lastDigit % 2 === 0;
+</script>
+
+<div class="container">
+  <!-- INFO -->
+  <div class="info">
+    <img src="https://s120-25-ava-talk.zadn.vn/17/c41c4b1c6f08f449adb8f35d043c8330.jpg?key=95tiv1LB208AmWC707sQXg&time=1775538491" alt="Avatar">
+    <h2>Vũ Hoàng Thắng</h2>
+    <p>MSSV:<b id="mssv"></b></p>
+  </div>
+
+  <!-- TASK BOARD -->
+  <div class="board">
+    <div class="form">
+      <input id="taskName" placeholder="Tên công việc">
+      <select id="priority">
+        <option value="1">1 - Quan trọng & Khẩn cấp</option>
+        <option value="2">2 - Quan trọng - Không khẩn cấp</option>
+        <option value="3">3 - Không quan trọng - Khẩn cấp</option>
+        <option value="4">4 - Không quan trọng - Không khẩn cấp</option>
+      </select>
+      <button onclick="addTask()">Thêm</button>
+    </div>
+
+    <div class="matrix">
+      <div class="box" id="p1"><h3>DO(Làm Ngay)</h3></div>
+      <div class="box" id="p2"><h3>SCHEDULE(Lên Lịch)</h3></div>
+      <div class="box" id="p3"><h3>DELEGATE(Giao Phó)</h3></div>
+      <div class="box" id="p4"><h3>ELIMINATE(Xóa Bỏ)</h3></div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById("mssv").innerText = MSSV;
+
+let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+function render() {
+  [1,2,3,4].forEach(p => {
+    document.getElementById("p"+p).querySelectorAll(".task").forEach(e => e.remove());
+  });
+
+  tasks.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "task";
+    div.innerText = t.name;
+
+    if (t.name.length > 10) {
+      div.style.color = isEven ? "red" : "blue";
+    }
+
+    document.getElementById("p"+t.priority).appendChild(div);
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function addTask() {
+  const name = taskName.value.trim();
+  const priority = priority.value;
+
+  if (!name) return alert("Nhập tên công việc");
+
+  tasks.push({ name, priority });
+  taskName.value = "";
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
